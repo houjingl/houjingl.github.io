@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101113">
+<meta name="description" content="Jerry Hou’s embedded systems projects, including a RISC-V microcontroller, ADC calibration and graphical rangefinding.">
+<title>Jerry Hou — Embedded Systems</title>
+<link rel="stylesheet" href="site.css">
+<script defer src="cloud.js"></script>
+<script defer src="motion.js"></script>
+</head>
+<body id="top">
+<header>
+ <a class="logo" href="#top" aria-label="Jerry Hou home">JH<b>.</b></a>
+ <nav aria-label="Main">
+  <a href="#about">About</a><a href="#experience">Experience</a><a href="#skills">Skills</a>
+  <a href="https://www.linkedin.com/in/jerry-jingling-hou/" target="_blank" rel="noopener">LinkedIn <b>↗</b></a>
+ </nav>
+</header>
+<main>
+ <section class="hero" aria-label="Introduction">
+  <div class="intro">
+   <small>Embedded systems</small>
+   <h1>Jerry<span>Jingling Hou<b>.</b></span></h1>
+   <p>I build embedded systems, from a tiny RISC-V processor to an ultrasonic rangefinder.</p>
+   <div class="actions">
+    <a class="primary" href="https://www.linkedin.com/in/jerry-jingling-hou/" target="_blank" rel="noopener">View LinkedIn <span>↗</span></a>
+    <a href="#experience">Explore work &nbsp; ↓</a>
+   </div>
+  </div>
+  <button type="button" class="art" aria-label="Switch between a particle knot and the initials JH">
+   <canvas aria-hidden="true"></canvas>
+   <span class="hint">Drag to rotate &nbsp; / &nbsp; Tap to morph</span>
+  </button>
+ </section>
+ <div class="rail">
+  <a href="#about">↓ &nbsp; Scroll to explore</a>
+  <div class="player" role="group" aria-label="Particle animation">
+   <button type="button" id="play" aria-label="Pause animation"></button>
+   <input type="range" min="0" max="12" value="0" step=".01" aria-label="Animation time in seconds">
+   <output aria-hidden="true" aria-live="off">00 / 12</output>
+  </div>
+ </div>
+ <section class="row" id="about">
+  <b>01</b><h2>About</h2>
+  <div><code class="bio" aria-label="Hi there">01001000 01101001 00100000 01110100 01101000 01100101 01110010 01100101</code>
+   <p>Hi there, I’m Jerry. My projects span digital logic, microcontrollers and the C code that turns sensor readings into something you can see on a screen.</p>
+   <a href="https://github.com/houjingl" target="_blank" rel="noopener">GitHub <b>↗</b></a>
+  </div>
+ </section>
+ <section class="row" id="experience">
+  <b>02</b><h2>Experience</h2>
+  <div class="projects">
+   <a href="https://github.com/houjingl/tiny_riscv" target="_blank" rel="noopener">Tiny RISC-V microcontroller <b>↗</b></a>
+   <a href="https://github.com/houjingl/summer2025_research_tiadc" target="_blank" rel="noopener">ADC calibration research <b>↗</b></a>
+   <a href="https://github.com/houjingl/Graphic_RangeFinder" target="_blank" rel="noopener">Graphical rangefinder <b>↗</b></a>
+   <a href="https://github.com/houjingl/Ultrasound_STC89C52" target="_blank" rel="noopener">Ultrasonic rangefinder <b>↗</b></a>
+  </div>
+ </section>
+ <section class="row" id="skills">
+  <b>03</b><h2>Skills</h2><p>C &nbsp; / &nbsp; SystemVerilog &nbsp; / &nbsp; Verilog<br>RISC-V &nbsp; / &nbsp; Microcontroller programming</p>
+ </section>
+</main>
+<footer>Jerry Jingling Hou<a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
