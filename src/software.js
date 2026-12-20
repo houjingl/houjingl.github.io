@@ -1,4 +1,5 @@
 import {boxes,components,contacts,gaps} from './package.js'
+import {sheets,thickness,vias} from './wafer.js'
 
 // Orthographic projection for computers where the browser cannot create a WebGL context.
 export function software(canvas,maps){
@@ -11,12 +12,12 @@ export function software(canvas,maps){
  b.fillStyle=shine;b.beginPath();b.arc(32,32,31,0,Math.PI*2);b.fill()
  return {
   resize(w,h,dpr){canvas.width=w*dpr;canvas.height=h*dpr},
-  draw({pitch,yaw,spread,zoom,float,focus,inspect}){
+  draw({pitch,yaw,spread,zoom,float,focus,inspect,pose}){
    const {width:w,height:h}=canvas
    const k=zoom*Math.min(w/9.6,h/(inspect?11.25:8.65))
    const C=Math.cos(yaw),S=Math.sin(yaw),a=Math.sin(pitch),b=Math.cos(pitch)
    const up=a>=0
-   const project=(x,y,z)=>[w/2+k*(C*x+S*z),h/2-k*(float+(inspect?.35:.38)+b*y+a*(S*x-C*z))]
+   const project=(x,y,z)=>[w/2+k*(C*x+S*z),h/2-k*(float+(inspect?.35:.38)-.38*(pose?.detail||0)+b*y+a*(S*x-C*z))]
    const path=(points,color,edge,width=1)=>{
     c.beginPath();points.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath()
     if(color){c.fillStyle=color;c.fill()}
@@ -24,7 +25,7 @@ export function software(canvas,maps){
    }
    c.clearRect(0,0,w,h)
    function block([id,size,h,y,r,tint,map]){
-    y+=spread*gaps[id]
+    if(id<6)y+=pose?pose.offsets[id]:spread*gaps[id]
     const d=size/2,Y=y+(up?1:-1)*h/2
     const pts=[[-d,-d],[d,-d],[d,d],[-d,d]]
     const face=pts.map(([x,z])=>project(x,Y,z))
@@ -50,14 +51,33 @@ export function software(canvas,maps){
      }
      c.restore()
     }
-    path(face,null,focus[id]>.5?'#68cbff':id===0?'#d7e0ec90':'#8ec3c178',Math.max(1,k*r*.2))
+    const active=id<6?focus[id]>.5:pose.focus[id-6]>.5
+    path(face,null,active?'#68cbff':id===0?'#d7e0ec90':'#8ec3c178',Math.max(active?2:1,k*r*.2))
+   }
+   function drawDie(){
+    const indices=sheets.map((_,i)=>i)
+    if(up)indices.reverse()
+    for(const i of indices){
+     const y=pose.heights[i]
+     if(y>=8)continue
+     if(i>=1&&i<=3&&pose.detail>.12&&pose.linkScale[i-1]>0){
+      const lo=pose.heights[i+1]
+      for(const [x,z] of vias){
+       const at=h=>project(x*pose.width,h,z*pose.width)
+       path([at(lo+(y-lo)*pose.linkScale[i-1]),at(lo)],null,pose.via>.5?'#ffb572':'#cc8e5b',Math.max(1,k*.063))
+      }
+     }
+     block([i+6,pose.width,thickness[i]*(.075+.925*pose.detail),y,.02,i===6?0x54637a:0x825730,sheets[i]])
+    }
    }
    const order=up?[5,4,3,2,1,0]:[0,1,2,3,4,5]
    for(const id of order){
+    if(pose&&id===2&&pose.reveal>.06){drawDie();continue}
+    if(pose&&pose.reveal>=.94)continue
     if(id===3||id===5){
      const items=id===3?bumps:spheres, radius=k*(id===3?.052:.104)
      for(const [x,z] of items){
-      const [u,v]=project(x,(id===3?.052:-.348)+gaps[id]*spread,z)
+      const [u,v]=project(x,(id===3?.052:-.348)+(pose?pose.offsets[id]:gaps[id]*spread),z)
       c.drawImage(ball,u-radius,v-radius,radius*2,radius*2)
      }
     }else{

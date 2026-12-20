@@ -7,6 +7,7 @@
 <meta name="description" content="Jerry Hou — ASIC design verification, embedded systems and robotics. Explore the JH-4A48 virtual chip package.">
 <title>Jerry Hou — JH-4A48</title>
 <link rel="stylesheet" href="./src/style.css">
+<link rel="stylesheet" href="./src/story.css">
 <script type="module" src="./src/main.js"></script>
 </head>
 <body id="top">
@@ -30,8 +31,8 @@
  <a href="#top" class="logo" aria-label="Jerry Hou">JH<span></span></a>
  <nav aria-label="Main">
   <a href="#experience" data-cn="工作经历">Experience</a>
-  <a href="#education" data-cn="教育背景">Education</a>
   <a href="#projects" data-cn="项目">Projects</a>
+  <a href="#education" data-cn="教育背景">Education</a>
  </nav>
  <div class="utilities">
   <button id="language" data-cn="EN" aria-label="Switch language">中文</button>
@@ -44,12 +45,12 @@
   <h1>Jerry Hou<span>.</span></h1>
   <p data-cn="我在 Astera Labs 从事 ASIC 设计验证，在多伦多大学为机器人开发嵌入式系统。">I verify ASICs at Astera Labs and build embedded systems for robots at the University of Toronto.</p>
   <div class="actions">
-   <button class="primary" id="explore"><span data-cn="探索芯片">Explore silicon</span><svg><use href="#next"/></svg></button>
+   <a class="primary" id="explore" href="#about"><span data-cn="逐层探索">Explore silicon</span><svg><use href="#down"/></svg></a>
    <a class="link" href="https://www.linkedin.com/in/jerry-jingling-hou/" target="_blank" rel="noopener">LinkedIn <svg><use href="#out"/></svg></a>
   </div>
  </div>
  <section class="panel" hidden aria-label="Package explorer">
-  <button id="closePanel"><svg><use href="#next"/></svg><span data-cn="返回简介">Back to profile</span></button>
+  <button id="closePanel"><svg><use href="#next"/></svg><span data-cn="返回浏览">Back to story</span></button>
   <h2>JH-4A48</h2>
   <p class="eyeline" data-cn="概念封装 · 非等比例">Concept package · Not to scale</p>
   <div id="layers"></div>
@@ -61,6 +62,7 @@
   <div class="shadow"></div>
   <canvas id="chip" tabindex="0" aria-label="JH-4A48. Drag or use arrow keys to rotate. Plus and minus to zoom. Home to reset."></canvas>
   <div class="callout"><span>JH-4A48</span><i></i>REV A0</div>
+  <div class="locator" hidden aria-hidden="true"></div>
   <div class="stageTools" hidden>
     <button id="zoomOut" title="Zoom out" data-title="缩小"><svg><use href="#minus"/></svg></button>
     <button id="view" data-cn="俯视">Top view</button>
@@ -69,9 +71,13 @@
  </div>
 </main>
 <div class="rail wrap">
- <a href="#about"><svg><use href="#down"/></svg><span data-cn="向下滚动">Scroll to explore</span></a>
+ <div class="progress">
+  <a id="advance" href="#about"><svg><use href="#down"/></svg><span data-cn="向下滚动">Scroll to explore</span></a>
+  <div id="stops" role="navigation" aria-label="Chip layers"></div>
+ </div>
  <div class="drag"><svg><use href="#orbit"/></svg><span data-cn="拖动旋转">Drag to rotate</span></div>
  <div class="controls">
+  <button id="inspect" title="Package inspector" data-title="手动拆解封装"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span data-cn="手动拆解">Inspect</span></button>
   <button id="reset" title="Reset view" data-title="重置视角"><svg><use href="#rotate"/></svg></button>
   <button id="playback" title="Pause motion" data-title="暂停动画"><svg><use href="#pause"/></svg></button>
   <button id="audio" title="Enable sound" data-title="开启音效"><svg><use href="#silent"/></svg></button>
@@ -82,7 +88,15 @@
  <div class="print-head"><h1>Jerry Hou</h1><p>houjingl.github.io · linkedin.com/in/jerry-jingling-hou</p></div>
  <!-- PROFILE -->
 </div>
-<footer class="wrap"><span>Jerry Jingling Hou</span><a href="#top" data-cn="返回顶部 ↑">Back to top ↑</a></footer>
+<footer class="wrap" id="connect">
+ <div class="kicker" data-cn="JH-4A48 · 封装完成">JH-4A48 · Reassembled</div>
+ <h2 data-cn="保持联系">Let’s connect<span>.</span></h2>
+ <div class="actions">
+  <a class="primary" href="https://www.linkedin.com/in/jerry-jingling-hou/" target="_blank" rel="noopener">LinkedIn <svg><use href="#out"/></svg></a>
+  <a class="link" href="https://github.com/houjingl" target="_blank" rel="noopener">GitHub <svg><use href="#out"/></svg></a>
+ </div>
+ <a class="again" href="#top" data-cn="回到顶部 ↑">Back to top ↑</a>
+</footer>
 <dialog id="cv">
  <div class="cvNav"><button id="print" data-cn="打印 / 保存 PDF">Print / Save PDF</button><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
  <div class="profile"></div>

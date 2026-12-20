@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {lidTexture,substrateTexture,dieTexture} from './surfaces.js'
+import {dieMaps,dieModel} from './wafer.js'
 
 export const parts=[
  ['Heat spreader','金属顶盖','The brushed lid spreads heat from the die across a larger area. Turn it face up to inspect the laser markings.','拉丝金属顶盖把晶粒的热量扩散到更大面积。俯视可查看激光刻字。'],
@@ -12,7 +13,7 @@ export const parts=[
 ]
 export const gaps=[2.35,1.21,.36,-.49,-1.24,-2.38]
 export function surfaces(){
- return {lid:lidTexture(),top:substrateTexture(),bottom:substrateTexture(true),die:dieTexture()}
+ return {lid:lidTexture(),top:substrateTexture(),bottom:substrateTexture(true),die:dieTexture(),...dieMaps()}
 }
 
 // All part dimensions share the same coordinate system, including the low-power renderer.
@@ -109,7 +110,8 @@ const fragment=`
     +vec3(.69,.77,.91)*rect(R,normalize(vec3(.46,-.42,.89)),vec2(.8,.09));
    vec3 light=strip*mix(polish,.095,mapped);
    vec3 rim=vec3(.58,.76,1.)*(.05+polish*.45)*edge;
-   vec3 color=base+light+rim+focus*vec3(.075,.23,.34)*(.36+edge);
+   vec3 color=base+light+rim+focus*vec3(.075,.29,.47)*(.53+edge);
+   if(face==3.)color+=focus*vec3(.09,.6,.94)*(1.-smoothstep(.004,.021,min(min(tex.x,tex.y),min(1.-tex.x,1.-tex.y))));
    gl_FragColor=vec4(color,1.);
  }`
 
@@ -128,10 +130,10 @@ export function makeRenderer(canvas, maps) {
   const tex=textures[name]=new T.CanvasTexture(source)
   tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
  }
- const highlights=parts.map(()=>({value:0})),lift={value:0}
+ const highlights=Array.from({length:14},()=>({value:0})),lift={value:0}
  function finish(layer,hex,polish,face){
   const pigment=new T.Color(hex).convertLinearToSRGB()
-  const sign=face==='bottom'?-1:face==='lid'?2:face?1:0
+  const sign=face==='bottom'?-1:face==='lid'?2:!face?0:layer>=6?3:1
   return new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,
    uniforms:{pigment:{value:pigment},polish:{value:polish},face:{value:sign},
     sheet:{value:textures[face]||textures.top},focus:highlights[layer],lift}})
@@ -162,23 +164,27 @@ export function makeRenderer(canvas, maps) {
  }
  const mask=new T.Mesh(new T.PlaneGeometry(5.26,5.26),new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:false}))
  mask.rotation.x=-Math.PI/2;mask.position.y=.002;groups[4].add(mask)
+ const poseDie=dieModel(model,finish,highlights)
  return {
   resize(w,h,dpr){
    renderer.setPixelRatio(dpr);renderer.setSize(w,h,false)
    camera.aspect=w/h
   },
   draw(state){
-   const {yaw,pitch,spread,zoom,float,focus,aspect,inspect}=state
+   const {yaw,pitch,spread,zoom,float,focus,aspect,inspect,pose}=state
    const span=Math.max(9.6/aspect,inspect?11.25:8.65)
    camera.fov=2*Math.atan(span/(34*zoom))*180/Math.PI
    camera.updateProjectionMatrix()
    model.rotation.set(pitch,yaw,0,'XYZ')
-   model.position.y=float+(inspect?.35:.38)
+   model.position.y=float+(inspect?.35:.38)-.38*(pose?.detail||0)
+   poseDie(pose)
    groups.forEach((g,i)=>{
-    g.position.y=spread*gaps[i];highlights[i].value=focus[i]
+    g.position.y=pose?pose.offsets[i]:spread*gaps[i]
+    g.visible=!pose||(i===2?pose.reveal<=.06:pose.reveal<.94)
+    highlights[i].value=focus[i]
    })
-   mask.material.opacity=.66*Math.max(0,1-spread*3)
-   lift.value=spread
+   lift.value=pose?pose.reveal:spread
+   mask.material.opacity=.66*Math.max(0,1-lift.value*3)
    renderer.render(scene,camera)
   }
  }

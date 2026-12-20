@@ -1,6 +1,8 @@
 import {parts, surfaces, makeRenderer} from './package.js'
 import {software} from './software.js'
 import {prepareLanguage} from './language.js'
+import {buildStory} from './story.js'
+import {sample} from './sequence.js'
 
 const $=sel=>document.querySelector(sel)
 const stage=$('.stage'), range=$('#spread'), dialog=$('#cv')
@@ -11,12 +13,22 @@ const translate=prepareLanguage()
 let paused=motion.matches, cn=false, sound=false, audio, selected=0, view=0
 let renderer, visible=true, last=0, frame=0, elapsed=0, dprLimit=2
 const start={pitch:.86,yaw:-.54,zoom:1}
-const state={...start, inspect:false, spread:0, float:0, focus:parts.map(()=>0)}
+const state={...start, inspect:false, spread:0, float:0, time:0, pose:null, focus:parts.map(()=>0)}
 const target={...start,spread:0}
 const pointers=new Map()
 let pinch,previousPinch,px=0,py=0
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
 const tr=(en,zh)=>cn?zh:en
+let returnY=0,flat=false,storyTime=0
+const story=buildStory({motion,phone,update(t,step,oldStep){
+ if(state.inspect)return
+ if(t!==storyTime&&!pointers.size){
+  Object.assign(target,start)
+  if(oldStep>=0&&step!==oldStep&&sound)tone(620-step*33)
+ }
+ storyTime=t
+ wake()
+}})
 const layerButtons=parts.map((_,id)=>{
  const button=document.createElement('button')
  button.onclick=()=>select(id)
@@ -44,6 +56,7 @@ function tool(sel,icon,title){
 }
 function updateLabels(){
  translate(cn)
+ story.language(cn)
  tool('#playback',paused?'play':'pause',paused?tr('Play motion','播放动画'):tr('Pause motion','暂停动画'))
  tool('#audio',sound?'sound':'silent',sound?tr('Mute sound','关闭音效'):tr('Enable sound','开启音效'))
  $('#audio').setAttribute('aria-pressed',String(sound))
@@ -71,13 +84,19 @@ function paint(time){
   obj[key]+=(value-obj[key])*amount
   distance+=Math.abs(obj[key]-value)
  }
- approach('yaw',target.yaw+(resting?0:(state.inspect?.05:.086)*Math.sin(elapsed*.47)))
- approach('pitch',target.pitch+(resting||state.inspect?0:.033*Math.sin(elapsed*.74)))
- approach('float',resting||state.inspect?0:.057*Math.sin(elapsed*1.21))
- approach('zoom',target.zoom)
+ approach('time',state.inspect?0:storyTime)
+ const pose=state.pose=state.inspect?null:sample(state.time)
+ const action=pose?.reveal||0
+ const yaw=target.yaw+((pose?.yaw??start.yaw)-start.yaw)
+ const pitch=target.pitch+((pose?.pitch??start.pitch)-start.pitch)
+ approach('yaw',yaw+(resting?0:(state.inspect?.05:.086-action*.052)*Math.sin(elapsed*.47)))
+ approach('pitch',clamp(pitch,-Math.PI/2,Math.PI/2)+(resting||state.inspect?0:.033*(1-action)*Math.sin(elapsed*.74)))
+ approach('float',resting||state.inspect?0:.057*(1-action)*Math.sin(elapsed*1.21))
+ approach('zoom',target.zoom*(pose?.zoom??1))
  approach('spread',target.spread)
  parts.forEach((_,i)=>approach(i,state.inspect&&selected===i&&target.spread>.04?1:0,state.focus))
  renderer.draw(state)
+ story.locate(state,flat)
  if(!resting||distance>.0002)wake()
  else last=0
 }
@@ -102,13 +121,16 @@ function resetCamera(){
  updateLabels();wake()
 }
 function toggleExplorer(on){
+ if(on===state.inspect)return
+ if(on){returnY=scrollY;story.pause()}
  state.inspect=on;selected=0
  document.body.classList.toggle('inspect',on)
  $('.intro').hidden=on;$('.panel').hidden=!on;$('.stageTools').hidden=!on
  setSpread(on?100:0);resetCamera();resize();tone(on?480:310)
- const item=on?$('#closePanel'):$('#explore')
+ window.scrollTo({top:on?0:returnY,behavior:'instant'})
+ if(!on){story.resume();state.time=storyTime}
+ const item=on?$('#closePanel'):$('#inspect')
  item.focus({preventScroll:true})
- window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'})
 }
 function select(id){
  selected=id
@@ -138,7 +160,8 @@ function bindCanvas(){
   canvas.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
   if(pointers.size===1){
-   target.yaw=state.yaw;target.pitch=state.pitch
+   target.yaw=state.yaw-((state.pose?.yaw??start.yaw)-start.yaw)
+   target.pitch=state.pitch-((state.pose?.pitch??start.pitch)-start.pitch)
    px=e.clientX;py=e.clientY
   }else{pinch=Math.max(1,distance());previousPinch=target.zoom}
   wake()
@@ -163,7 +186,10 @@ function bindCanvas(){
   e.preventDefault();keys[e.key]()
  }
 }
-$('#explore').onclick=()=>toggleExplorer(true)
+$('#inspect').onclick=()=>toggleExplorer(true)
+document.querySelector('header').addEventListener('click',e=>{
+ if(state.inspect&&e.target.closest('a[href^="#"]'))toggleExplorer(false)
+})
 $('#closePanel').onclick=()=>toggleExplorer(false)
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&state.inspect&&!dialog.open)toggleExplorer(false)
@@ -193,6 +219,7 @@ $('#resume').onclick=()=>{
  const holder=$('#cv .profile')
  holder.replaceChildren(...Array.from($('#profile').children,c=>c.cloneNode(true)))
  holder.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
+ holder.querySelectorAll('[data-plane]').forEach(el=>el.removeAttribute('data-plane'))
  dialog.showModal();dialog.scrollTop=0
 }
 $('#dismiss').onclick=()=>dialog.close()
@@ -213,7 +240,7 @@ async function init(){
  function fallback(){
   const next=canvas.cloneNode(false)
   canvas.replaceWith(next);canvas=next
-  renderer=software(canvas,images);dprLimit=1.5
+  renderer=software(canvas,images);dprLimit=1.5;flat=true
   bindCanvas();resize()
  }
  try{renderer=makeRenderer(canvas,images)}catch{renderer=null}
