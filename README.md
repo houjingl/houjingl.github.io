@@ -1,4 +1,21 @@
-# Jerry Hou
+# Jerry Hou · JH-4A48
+
+This branch contains the V0.1 interactive package study. The original public site remains in `docs/`. The model is a conceptual illustration with exaggerated layer spacing, not a manufactured device or an employer design.
+
+## 3D prototype
+
+Open `preview/JH-4A48.html` directly in a browser. The file embeds the code, textures and font. No network connection is required for the model. The QR code points to Jerry's LinkedIn profile.
+
+- Drag or use the arrow keys to rotate. Pinch or use + and − to zoom. Home resets the view.
+- Choose **Explore silicon** for the six-part assembly. Select a part, move the separation slider, or cycle through the top, bottom and exploded views. Escape returns to the profile.
+- The sound toggle is off by default. The motion control pauses idle movement. Reduced motion preferences disable transitions and start the scene still.
+- Switch English and Chinese in the header. Use Résumé to read or print the profile.
+
+For development, use Node 24 and run `npm ci`, then `npm run dev`. Use `npm run build` to create the Vite site in `dist/` and refresh the standalone preview. Run `npm run preview` to serve the build locally.
+
+The geometry, instanced contacts and shaders live in `src/package.js`. The procedural textures live in `src/surfaces.js`. A Canvas 2D projection in `src/software.js` supports browsers without WebGL 2. The build takes the CV sections directly from `docs/index.html`. Update translations in `src/language.js` when changing the English copy.
+
+## Published portfolio
 
 [Personal website](https://houjingl.github.io/) built with plain HTML, CSS and JavaScript. No build step or external scripts.
 

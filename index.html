@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090b">
+<meta name="description" content="Jerry Hou — ASIC design verification, embedded systems and robotics. Explore the JH-4A48 virtual chip package.">
+<title>Jerry Hou — JH-4A48</title>
+<link rel="stylesheet" href="./src/style.css">
+<script type="module" src="./src/main.js"></script>
+</head>
+<body id="top">
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+ <symbol id="rotate" viewBox="0 0 24 24"><path d="M4 9a9 9 0 1 1 0 7M4 3v6h6"/></symbol>
+ <symbol id="orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-26 12 12)"/><path d="M6 12a6 9 0 0 1 11-5m1 5a6 9 0 0 1-11 5"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14M16 5v14"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></symbol>
+ <symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/></symbol>
+ <symbol id="silent" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m4-13 6 6m0-6-6 6"/></symbol>
+ <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></symbol>
+ <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</svg>
+<div class="cover">
+<header class="wrap">
+ <a href="#top" class="logo" aria-label="Jerry Hou">JH<span></span></a>
+ <nav aria-label="Main">
+  <a href="#experience" data-cn="工作经历">Experience</a>
+  <a href="#education" data-cn="教育背景">Education</a>
+  <a href="#projects" data-cn="项目">Projects</a>
+ </nav>
+ <div class="utilities">
+  <button id="language" data-cn="EN" aria-label="Switch language">中文</button>
+  <button id="resume"><span data-cn="简历">Résumé</span><svg><use href="#out"/></svg></button>
+ </div>
+</header>
+<main class="hero wrap">
+ <div class="intro">
+  <div class="kicker" data-cn="电气与计算机工程">Electrical &amp; Computer Engineering</div>
+  <h1>Jerry Hou<span>.</span></h1>
+  <p data-cn="我在 Astera Labs 从事 ASIC 设计验证，在多伦多大学为机器人开发嵌入式系统。">I verify ASICs at Astera Labs and build embedded systems for robots at the University of Toronto.</p>
+  <div class="actions">
+   <button class="primary" id="explore"><span data-cn="探索芯片">Explore silicon</span><svg><use href="#next"/></svg></button>
+   <a class="link" href="https://www.linkedin.com/in/jerry-jingling-hou/" target="_blank" rel="noopener">LinkedIn <svg><use href="#out"/></svg></a>
+  </div>
+ </div>
+ <section class="panel" hidden aria-label="Package explorer">
+  <button id="closePanel"><svg><use href="#next"/></svg><span data-cn="返回简介">Back to profile</span></button>
+  <h2>JH-4A48</h2>
+  <p class="eyeline" data-cn="概念封装 · 非等比例">Concept package · Not to scale</p>
+  <div id="layers"></div>
+  <p id="info" aria-live="polite"></p>
+  <label class="slider"><span data-cn="拆解">Explode</span><input aria-label="Exploded view" type="range" min="0" max="100" value="0" id="spread"><output>0%</output></label>
+ </section>
+ <div class="stage">
+  <div class="grid"></div>
+  <div class="shadow"></div>
+  <canvas id="chip" tabindex="0" aria-label="JH-4A48. Drag or use arrow keys to rotate. Plus and minus to zoom. Home to reset."></canvas>
+  <div class="callout"><span>JH-4A48</span><i></i>REV A0</div>
+  <div class="stageTools" hidden>
+    <button id="zoomOut" title="Zoom out" data-title="缩小"><svg><use href="#minus"/></svg></button>
+    <button id="view" data-cn="俯视">Top view</button>
+    <button id="zoomIn" title="Zoom in" data-title="放大"><svg><use href="#plus"/></svg></button>
+  </div>
+ </div>
+</main>
+<div class="rail wrap">
+ <a href="#about"><svg><use href="#down"/></svg><span data-cn="向下滚动">Scroll to explore</span></a>
+ <div class="drag"><svg><use href="#orbit"/></svg><span data-cn="拖动旋转">Drag to rotate</span></div>
+ <div class="controls">
+  <button id="reset" title="Reset view" data-title="重置视角"><svg><use href="#rotate"/></svg></button>
+  <button id="playback" title="Pause motion" data-title="暂停动画"><svg><use href="#pause"/></svg></button>
+  <button id="audio" title="Enable sound" data-title="开启音效"><svg><use href="#silent"/></svg></button>
+ </div>
+</div>
+</div>
+<div class="profile wrap" id="profile">
+ <div class="print-head"><h1>Jerry Hou</h1><p>houjingl.github.io · linkedin.com/in/jerry-jingling-hou</p></div>
+ <!-- PROFILE -->
+</div>
+<footer class="wrap"><span>Jerry Jingling Hou</span><a href="#top" data-cn="返回顶部 ↑">Back to top ↑</a></footer>
+<dialog id="cv">
+ <div class="cvNav"><button id="print" data-cn="打印 / 保存 PDF">Print / Save PDF</button><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <div class="profile"></div>
+</dialog>
+</body>
+</html>
